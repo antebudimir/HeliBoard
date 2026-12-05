@@ -23,6 +23,7 @@ import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.KeyboardTheme;
 import helium314.keyboard.keyboard.internal.KeyboardState;
+import helium314.keyboard.keyboard.internal.keyboard_parser.KeyWidthScale;
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos;
 import helium314.keyboard.latin.InputAttributes;
 import helium314.keyboard.latin.R;
@@ -126,6 +127,10 @@ public class SettingsValues {
     public final boolean mCustomNavBarColor;
     public final float mKeyboardHeightScale;
     public final float mBottomRowScale;
+    // fork: functional key width scales, indexed by KeyWidthScale.Group ordinal
+    public final float[] mKeyWidthScale;
+    public final float[] mKeyWidthScaleModifierRow;
+    public final float[] mKeyWidthScaleBottomRow;
     public final boolean mUrlDetectionEnabled;
     public final float mBottomPaddingScale;
     public final float mSidePaddingScale;
@@ -273,6 +278,18 @@ public class SettingsValues {
         mIncognitoModeEnabled = prefs.getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE) || mInputAttributes.mNoLearning
                 || mInputAttributes.mIsPasswordField;
         mBottomRowScale = Settings.readBottomRowScale(prefs, isLandscape, isFolded);
+        // fork: functional key width scales (global + per-row overrides), indexed by group ordinal
+        final KeyWidthScale.Group[] groups = KeyWidthScale.Group.values();
+        mKeyWidthScale = new float[groups.length];
+        mKeyWidthScaleModifierRow = new float[groups.length];
+        mKeyWidthScaleBottomRow = new float[groups.length];
+        for (KeyWidthScale.Group group : groups) {
+            final int ordinal = group.ordinal();
+            final String prefName = group.getPrefName();
+            mKeyWidthScale[ordinal] = Settings.readKeyWidthScale(prefs, prefName);
+            mKeyWidthScaleModifierRow[ordinal] = Settings.readKeyWidthScaleRow(prefs, prefName, "modifier_row");
+            mKeyWidthScaleBottomRow[ordinal] = Settings.readKeyWidthScaleRow(prefs, prefName, "bottom_row");
+        }
         mSpaceSwipeHorizontal = Settings.readHorizontalSpaceSwipe(prefs);
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs);
         mLanguageSwipeDistance = prefs.getInt(Settings.PREF_LANGUAGE_SWIPE_DISTANCE, Defaults.PREF_LANGUAGE_SWIPE_DISTANCE);

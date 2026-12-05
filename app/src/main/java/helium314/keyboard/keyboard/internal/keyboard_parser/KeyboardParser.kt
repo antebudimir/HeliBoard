@@ -161,6 +161,9 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             val varWidthKeys = mutableListOf<KeyParams>()
             var totalWidth = 0f
             val allKeys = (functionalKeysLeft + keys + functionalKeysRight)
+            // fork: apply user-tunable functional key width scales before the -1 fill-key
+            // expansion, so the space bar absorbs the delta and the row still sums to 1
+            KeyWidthScale.rowTypeOf(allKeys)?.let { rowId -> KeyWidthScale.applyToRow(allKeys, rowId, params) }
             allKeys.forEach {
                 if (it.mWidth == -1f) varWidthKeys.add(it)
                 else totalWidth += it.mWidth

@@ -103,6 +103,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_SPLIT_SPACER_SCALE_PREFIX = "split_spacer_scale";
     public static final String PREF_KEYBOARD_HEIGHT_SCALE_PREFIX = "keyboard_height_scale";
     public static final String PREF_BOTTOM_ROW_SCALE_PREFIX = "bottom_row_scale";
+    public static final String PREF_KEY_WIDTH_SCALE_PREFIX = "key_width_scale";
     public static final String PREF_BOTTOM_PADDING_SCALE_PREFIX = "bottom_padding_scale";
     public static final String PREF_SIDE_PADDING_SCALE_PREFIX = "side_padding_scale";
     public static final String PREF_KEY_GAP_SCALE_PREFIX = "key_gap_scale";
@@ -476,6 +477,23 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         final Float[] defaults = Defaults.PREF_BOTTOM_ROW_SCALE;
         final float defaultValue = defaults[index];
         return prefs.getFloat(SettingsKt.createPrefKeyForBooleanSettings(PREF_BOTTOM_ROW_SCALE_PREFIX, index, 2), defaultValue);
+    }
+
+    /**
+     * Read the global width scale for a functional key group (fork feature).
+     * @param groupName the group name (e.g. "action", "period", "delete").
+     */
+    public static float readKeyWidthScale(SharedPreferences prefs, String groupName) {
+        return prefs.getFloat(PREF_KEY_WIDTH_SCALE_PREFIX + "_" + groupName, Defaults.PREF_KEY_WIDTH_SCALE);
+    }
+
+    /**
+     * Read the per-row width scale override for a functional key group (fork feature).
+     * @param groupName the group name (e.g. "action", "period", "delete").
+     * @param rowName the row name ("modifier_row" or "bottom_row").
+     */
+    public static float readKeyWidthScaleRow(SharedPreferences prefs, String groupName, String rowName) {
+        return prefs.getFloat(PREF_KEY_WIDTH_SCALE_PREFIX + "_" + groupName + "_" + rowName, Defaults.PREF_KEY_WIDTH_SCALE);
     }
 
     public static float readKeyGapScale(SharedPreferences prefs, boolean landscape, boolean folded) {

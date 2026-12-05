@@ -17,6 +17,7 @@ import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.internal.KeyboardCodesSet
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.KeyboardParams
+import helium314.keyboard.keyboard.internal.keyboard_parser.KeyWidthScale
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.checkAndConvertCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.convertFlorisLabel
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.rtlLabel
@@ -369,7 +370,7 @@ sealed interface KeyData : AbstractKeyData {
         if (background == Key.BACKGROUND_TYPE_FUNCTIONAL)
             newLabelFlags = newLabelFlags or Key.LABEL_FLAGS_FOLLOW_FUNCTIONAL_TEXT_COLOR
 
-        return if (newCode == KeyCode.UNSPECIFIED || newCode == KeyCode.MULTIPLE_CODE_POINTS) {
+        val keyParams = if (newCode == KeyCode.UNSPECIFIED || newCode == KeyCode.MULTIPLE_CODE_POINTS) {
             // code will be determined from label if possible (i.e. label is single code point)
             // but also longer labels should work without issues, also for MultiTextKeyData
             if (this is MultiTextKeyData) {
@@ -405,6 +406,10 @@ sealed interface KeyData : AbstractKeyData {
                 newPopupKeys,
             )
         }
+        // fork: capture the width scale group from the stable special label (before it is
+        // converted to the locale-dependent display label); 0 = not resizable
+        keyParams.widthScaleGroup = KeyWidthScale.groupOf(label).ordinal
+        return keyParams
     }
 
     private fun getDefaultBackground(params: KeyboardParams): Int {

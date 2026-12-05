@@ -1000,6 +1000,8 @@ public class Key implements Comparable<Key> {
         public final int mPopupKeysColumnAndFlags;
         public final int mBackgroundType;
         public final int mActionFlags;
+        // fork: width scale group (KeyWidthScale.Group ordinal), set in TextKeyData.toKeyParams; 0 = not resizable
+        public int widthScaleGroup;
         @Nullable public final KeyVisualAttributes mKeyVisualAttributes;
         @Nullable final OptionalAttributes mOptionalAttributes;
         public final boolean mEnabled;
@@ -1292,6 +1294,7 @@ public class Key implements Comparable<Key> {
             isSpacer = keyParams.isSpacer;
             mKeyboardParams = keyParams.mKeyboardParams;
             mEnabled = keyParams.mEnabled;
+            widthScaleGroup = keyParams.widthScaleGroup;
 
             mCode = keyParams.mCode;
             mLabel = keyParams.mLabel;

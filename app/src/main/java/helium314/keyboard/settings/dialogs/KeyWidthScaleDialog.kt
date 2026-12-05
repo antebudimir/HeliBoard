@@ -4,6 +4,7 @@ package helium314.keyboard.settings.dialogs
 import android.content.Context
 import android.content.SharedPreferences
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,10 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.KeyWidthScale
 import helium314.keyboard.keyboard.internal.keyboard_parser.KeyWidthScale.Group
 import helium314.keyboard.keyboard.internal.keyboard_parser.KeyWidthScale.Row
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.ResourceUtils
+import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.delay
 
@@ -75,10 +79,11 @@ fun KeyWidthScaleDialog(
     // groups actually present in the current layout (sliders for absent groups are hidden)
     var presentGroups by remember { mutableStateOf<Set<Group>?>(null) }
 
-    // params for cap computation
+    // params for cap computation (real geometry, not the fake test ID — the fake ID has
+    // zero width/height, which would make every key's absolute width 0)
     val params = remember {
         val p = KeyboardParams(UniqueKeysCache.NO_CACHE)
-        p.mId = KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET)
+        p.mId = buildKeyboardId(ctx, KeyboardElement.ALPHABET)
         p
     }
 
@@ -339,8 +344,26 @@ fun computeCap(
 
 // --- keyboard build helper ---
 
-private fun buildKeyboard(context: Context, element: KeyboardElement): Pair<Keyboard, List<List<KeyParams>>> {
-    val id = KeyboardLayoutSet.getFakeKeyboardId(element)
+/**
+ * Build a [KeyboardId] with real geometry and the user's actual subtype, mirroring the
+ * production path in [helium314.keyboard.keyboard.KeyboardSwitcher]. The fake test ID
+ * ([KeyboardLayoutSet.getFakeKeyboardId]) has zero width/height and must not be used here:
+ * it makes every key's absolute width 0 and [KeyboardBuilder.build] throws
+ * "key needs positive width and height".
+ */
+internal fun buildKeyboardId(context: Context, element: KeyboardElement): KeyboardId {
+    val sv = Settings.getValues()
+    val params = KeyboardLayoutSet.Params()
+    params.editorInfo = EditorInfo()
+    params.subtype = RichInputMethodSubtype.get(SubtypeSettings.getSelectedSubtype(context.prefs()))
+    params.settingsValues = sv
+    params.keyboardWidth = ResourceUtils.getKeyboardWidth(context, sv)
+    params.keyboardHeight = ResourceUtils.getKeyboardHeight(context.resources, sv)
+    return KeyboardId(element, params)
+}
+
+internal fun buildKeyboard(context: Context, element: KeyboardElement): Pair<Keyboard, List<List<KeyParams>>> {
+    val id = buildKeyboardId(context, element)
     val builder = KeyboardBuilder(context, KeyboardParams(UniqueKeysCache.NO_CACHE))
     builder.load(id)
     val kb = builder.build()

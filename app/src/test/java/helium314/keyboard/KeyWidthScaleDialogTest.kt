@@ -99,6 +99,22 @@ class KeyWidthScaleDialogTest {
         assertEquals(KeyWidthScale.MAX_SCALE, cap, 1e-4f)
     }
 
+    @Test fun `dialog buildKeyboard produces positive key widths`() {
+        // Regression: the dialog's buildKeyboard must use real geometry, not the fake test
+        // ID (which has zero width/height and makes every key's absolute width 0, throwing
+        // "key needs positive width and height" in Key's constructor).
+        KeyWidthScale.scaleProvider = { _, _ -> KeyWidthScale.DEFAULT_SCALE }
+        val (kb, rows) = helium314.keyboard.settings.dialogs.buildKeyboard(latinIME, KeyboardElement.ALPHABET)
+        assertTrue(rows.isNotEmpty(), "dialog buildKeyboard returned no rows")
+        val allKeys = rows.flatten()
+        assertTrue(allKeys.isNotEmpty(), "dialog buildKeyboard returned no keys")
+        allKeys.forEach { key ->
+            assertTrue(key.mWidth > 0f, "key ${key.mCode} has non-positive width ${key.mWidth}")
+        }
+        // the keyboard itself must have a positive base width
+        assertTrue(kb.mBaseWidth > 0, "keyboard base width is ${kb.mBaseWidth}")
+    }
+
     // ---- helper (mirrors KeyWidthScaleTest.buildKeyboard) ----
 
     private fun buildKeyboard(element: KeyboardElement, locale: Locale, layout: String): Pair<Keyboard, List<List<KeyParams>>> {

@@ -98,7 +98,8 @@ class InputTest {
             y.toFloat(),
             0
         )
-        keyboardSwitcher.mainKeyboardView.onTouchEvent(me)
+        // pre-existing/upstream: mainKeyboardView is nullable; checkNotNull for a clear diagnostic
+        checkNotNull(keyboardSwitcher.mainKeyboardView) { "mainKeyboardView is null in touchKey" }.onTouchEvent(me)
     }
 
     @BeforeTest

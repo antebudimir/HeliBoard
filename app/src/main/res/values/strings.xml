@@ -412,6 +412,16 @@
     <string name="prefs_bottom_padding_scale">Bottom padding scale</string>
     <!-- Title of the setting for setting height of the bottom row -->
     <string name="prefs_bottom_row_scale">Bottom row scale</string>
+    <!-- Title of the setting for functional key width scales (fork feature) -->
+    <string name="prefs_key_width_scale">Key width scale</string>
+    <!-- Per-row override section label -->
+    <string name="prefs_key_width_scale_per_row">Same for all rows</string>
+    <!-- Show per-row sliders toggle -->
+    <string name="prefs_key_width_scale_show_per_row">Show per-row sliders</string>
+    <!-- Reset-to-default button -->
+    <string name="prefs_key_width_scale_reset">Reset</string>
+    <!-- One-tap preset button -->
+    <string name="prefs_key_width_scale_preset">Preset</string>
     <!-- Title of the setting for setting side padding -->
     <string name="prefs_side_padding_scale">Side padding scale</string>
     <!-- Title of the setting for adjusting font size on the keyboard -->

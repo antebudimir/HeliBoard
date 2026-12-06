@@ -42,6 +42,12 @@ android {
             isJniDebuggable = false
             applicationIdSuffix = ".debug"
         }
+        create("fork") { // fork release: same package as upstream, no "debug" title suffix
+            isMinifyEnabled = true
+            isJniDebuggable = false
+            // signed with the debug key so the CI APK is directly installable
+            signingConfig = signingConfigs.getByName("debug")
+        }
         create("runTests") { // build variant for running tests on CI that skips tests known to fail
             isMinifyEnabled = false
             isJniDebuggable = false
@@ -56,7 +62,7 @@ android {
         }
 
         androidComponents.onVariants { variant: ApplicationVariant ->
-            if (variant.buildType == "debug") {
+            if (variant.buildType == "debug" || variant.buildType == "fork") {
                 // got a little too big for GitHub after some dependency upgrades, so we remove the largest dictionary
                 variant.androidResources.ignoreAssetsPatterns = listOf("main_ro.dict")
                 variant.proguardFiles = emptyList()

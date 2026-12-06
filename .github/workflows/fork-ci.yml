@@ -34,13 +34,13 @@ jobs:
               run: chmod +x gradlew
 
             - name: Build with Gradle
-              run: ./gradlew assembleDebug
+              run: ./gradlew assembleFork
 
             - name: Upload APK
               uses: actions/upload-artifact@v4
               with:
                   name: HeliBoard-fork
-                  path: app/build/outputs/apk/debug/*.apk
+                  path: app/build/outputs/apk/fork/*.apk
                   retention-days: 14
 
             - name: Archive reports for failed job
